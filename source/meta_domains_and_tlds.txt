@@ -6,13 +6,6 @@
 # - This file is a best-effort, practical allow/deny reference list of commonly used base domains.
 # - Prefer treating these as 'include subdomains' (e.g., *.facebook.com) where relevant.
 
-## Observed top-level domains (TLDs) in this list
-.ai
-.am
-.com
-.me
-.net
-
 ## Base domains (one per line)
 about.meta.com
 account.meta.com

@@ -24,6 +24,8 @@ Input formats supported in source/*.txt:
 Notes:
 - This script deduplicates by domain (not by full rule line) to keep output stable.
 - Wildcards like "*.example.com" are normalized to "example.com" (AdGuard ||example.com^ matches subdomains anyway).
+- Files named "overrides.txt" get relaxed validation: single-label names (e.g. internal TLDs
+  like "shared") are allowed, as long as each label is a valid DNS label.
 """
 
 from __future__ import annotations
@@ -44,7 +46,7 @@ OUTPUT_FILE = REPO_ROOT / "generated" / "adguard-ipv6-blocklist.txt"
 #   ||example.com^$dnstype=AAAA
 # and extracts "example.com"
 ADGUARD_RULE_DOMAIN_REGEX = re.compile(
-    r"""^\s*\|\|(?P<domain>[A-Za-z0-9.-]+\.[A-Za-z]{2,})\^\s*(?:\$.*)?\s*$"""
+    r"""^\s*\|\|(?P<domain>[A-Za-z0-9.-]+)\^\s*(?:\$.*)?\s*$"""
 )
 
 # Basic domain validation (permissive enough for typical use; allows punycode via xn--)
@@ -52,6 +54,14 @@ DOMAIN_VALIDATION_REGEX = re.compile(
     r"^(?=.{1,253}$)(?!-)(?:[a-z0-9-]{1,63}\.)+[a-z]{2,63}$",
     re.IGNORECASE,
 )
+
+# Relaxed validation for overrides.txt: one or more valid DNS labels, no TLD requirement
+OVERRIDE_VALIDATION_REGEX = re.compile(
+    r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$",
+    re.IGNORECASE,
+)
+
+OVERRIDES_FILENAME = "overrides.txt"
 
 
 def iter_source_files(source_dir: Path) -> List[Path]:
@@ -107,6 +117,10 @@ def is_valid_domain(domain: str) -> bool:
     return DOMAIN_VALIDATION_REGEX.match(domain) is not None
 
 
+def is_valid_override(domain: str) -> bool:
+    return OVERRIDE_VALIDATION_REGEX.match(domain) is not None
+
+
 def extract_domain_from_line(line: str) -> str | None:
     """
     Extract a domain from either:
@@ -149,13 +163,14 @@ def read_domains_from_files(files: Iterable[Path]) -> Tuple[Set[str], List[str]]
     warnings: List[str] = []
 
     for file_path in files:
+        validate = is_valid_override if file_path.name == OVERRIDES_FILENAME else is_valid_domain
         text = file_path.read_text(encoding="utf-8", errors="replace")
         for line_number, raw_line in enumerate(text.splitlines(), start=1):
             domain = extract_domain_from_line(raw_line)
             if domain is None:
                 continue
 
-            if not is_valid_domain(domain):
+            if not validate(domain):
                 warnings.append(
                     f"{file_path.relative_to(REPO_ROOT)}:{line_number}: skipped invalid domain: {domain!r}"
                 )

@@ -29,4 +29,3 @@ servarr.com
 sonarr.tv
 thexem.info
 tmdb.org
-shared

@@ -1,0 +1,5 @@
+# Domain Guardrails - Overrides
+# Entries here get relaxed validation: single-label names such as internal TLDs are allowed.
+# Each label must still be a valid DNS label (a-z, 0-9, hyphens; no leading/trailing hyphen).
+
+shared
