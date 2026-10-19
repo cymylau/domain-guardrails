@@ -1,11 +1,12 @@
 ! Title: Domain Guardrails - IPv6 (AAAA) Suppression List
 ! Description: Generated from ./source/*.txt (combined, deduped, sorted)
-! Generated: 2026-10-19T16:06:22Z
+! Generated: 2026-10-19T17:00:13Z
 !
 ! Inputs:
 !   - source/domains.txt
 !   - source/kagi_domains.txt
 !   - source/meta_domains_and_tlds.txt
+!   - source/overrides.txt
 !   - source/spotify.txt
 !
 ! Format: ||domain^$dnstype=AAAA,dnsrewrite=NOERROR
@@ -63,6 +64,7 @@
 ||scdn.co^$dnstype=AAAA,dnsrewrite=NOERROR
 ||scontent.whatsapp.net^$dnstype=AAAA,dnsrewrite=NOERROR
 ||servarr.com^$dnstype=AAAA,dnsrewrite=NOERROR
+||shared^$dnstype=AAAA,dnsrewrite=NOERROR
 ||sonarr.tv^$dnstype=AAAA,dnsrewrite=NOERROR
 ||spoti.fi^$dnstype=AAAA,dnsrewrite=NOERROR
 ||spotify-everywhere.com^$dnstype=AAAA,dnsrewrite=NOERROR
