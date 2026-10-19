@@ -1,6 +1,6 @@
 ! Title: Domain Guardrails - IPv6 (AAAA) Suppression List
 ! Description: Generated from ./source/*.txt (combined, deduped, sorted)
-! Generated: 2026-02-26T08:29:45Z
+! Generated: 2026-10-19T16:06:22Z
 !
 ! Inputs:
 !   - source/domains.txt
